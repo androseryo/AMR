@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIMR — Antimicrobial Resistance Awareness</title>
+  <meta name="description" content="A modern, single-page site about AMR with an auto carousel, top preventive measures, and a feedback form." />
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --card:#12172a;
+      --muted:#9aa3b2;
+      --text:#e8ecf3;
+      --primary:#65e2d9;
+      --accent:#8b7bff;
+      --danger:#ff7b8a;
+      --ring: 0 0 0 8px color-mix(in oklab, var(--primary) 18%, transparent);
+      --radius:16px;
+      --shadow: 0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.02);
+      --glass: rgba(255,255,255,.06);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#070a12 0%, #0d1324 100%);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    header{
+      position:relative;
+      border-radius:calc(var(--radius) + 6px);
+      overflow:hidden;
+      background: radial-gradient(1200px 600px at 80% -10%, #1a1e3a 0%, transparent 60%),
+                  radial-gradient(800px 400px at -10% 0%, #102033 0%, transparent 60%),
+                  var(--card);
+      box-shadow: var(--shadow);
+      padding: 28px 24px 20px;
+      margin-top: 18px;
+    }
+    .title{
+      display:flex;align-items:center;gap:14px;margin:0 0 10px 0
+    }
+    .logo{
+      width:42px;height:42px;border-radius:12px;
+      background: linear-gradient(135deg,var(--primary),var(--accent));
+      box-shadow: 0 8px 22px rgba(101,226,217,.25);
+    }
+    h1{font-weight:800;letter-spacing:.2px;margin:0;font-size:28px}
+    p.lead{color:var(--muted);margin:6px 0 14px 0;max-width:900px}
+    .chip{
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--glass);border:1px solid rgba(255,255,255,.08);
+      padding:8px 12px;border-radius:999px;color:#cfd6e3;font-size:13px
+    }
+    .chip .dot{
+      width:8px;height:8px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff9, #fff0), var(--primary);
+      box-shadow:0 0 0 4px rgba(101,226,217,.18);
+    }
+
+    /* Carousel */
+    .carousel{
+      position:relative;margin-top:16px;border-radius:var(--radius);overflow:hidden;
+      aspect-ratio: 16/8; background:#0e1324;border:1px solid rgba(255,255,255,.06);
+      box-shadow: var(--shadow);
+      touch-action: pan-y;
+    }
+    .slides{
+      display:flex;width:100%;height:100%;transition:transform .7s cubic-bezier(.22,.61,.36,1);
+    }
+    .slide{
+      min-width:100%;height:100%;position:relative;user-select:none
+    }
+    .slide img{
+      width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.05) saturate(1.05)
+    }
+    .caption{
+      position:absolute;left:16px;bottom:16px;background:rgba(0,0,0,.45);
+      padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);
+      backdrop-filter: blur(6px);font-size:14px
+    }
+    .dots{
+      position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:8px
+    }
+    .dot-btn{
+      width:9px;height:9px;border-radius:50%;border:none;cursor:pointer;
+      background:rgba(255,255,255,.35);transition:all .25s
+    }
+    .dot-btn.active{background:var(--primary);box-shadow:0 0 0 6px rgba(101,226,217,.22)}
+
+    /* Section */
+    section{
+      margin-top:28px;background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+      border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:20px 18px;box-shadow:var(--shadow)
+    }
+    h2{margin:0 0 8px 0;font-size:22px}
+    .sub{color:var(--muted);margin:0 0 6px 0}
+
+    /* Cards grid */
+    .grid{
+      display:grid;gap:14px;margin-top:10px
+    }
+    @media(min-width:720px){.grid{grid-template-columns:repeat(3,1fr)}}
+    .card{
+      background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden;
+      display:flex;flex-direction:column;transition:transform .25s, border-color .25s;
+    }
+    .card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14)}
+    .card .art{height:160px;overflow:hidden;background:#0c1226}
+    .card .art img{width:100%;height:100%;object-fit:cover}
+    .card .body{padding:12px 12px 14px}
+    .card h3{margin:0 0 6px 0;font-size:17px}
+    .card p{margin:0;color:#cdd5e3;font-size:14px}
+
+    /* Feedback form */
+    form{
+      margin-top:8px;display:grid;gap:12px;
+    }
+    .row{display:grid;gap:12px}
+    @media(min-width:720px){.row{grid-template-columns:1fr 1fr}}
+    label{font-size:14px;color:#cfd6e3}
+    input,textarea{
+      width:100%;background:rgba(10,14,26,.6);color:var(--text);border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;padding:12px 12px;outline:none;transition:border-color .2s, box-shadow .2s;
+    }
+    textarea{min-height:110px;resize:vertical}
+    input:focus,textarea:focus{border-color:var(--primary);box-shadow:var(--ring)}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));color:#08111a;
+      font-weight:700;border:none;border-radius:12px;padding:12px 14px;cursor:pointer
+    }
+    .btn:active{transform:translateY(1px)}
+    .note{color:var(--muted);font-size:13px;margin-top:-2px}
+
+    .success{
+      display:none;margin-top:8px;padding:12px;border-radius:12px;background:rgba(101,226,217,.12);
+      border:1px solid rgba(101,226,217,.35);color:#bff4ee
+    }
+
+    footer{opacity:.7;text-align:center;font-size:12px;margin:18px 0 6px}
+    a.inline{color:var(--primary);text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>AIMR — Antimicrobial Resistance</h1>
+      </div>
+      <p class="lead">
+        Antimicrobial resistance (AMR) occurs when bacteria, viruses, fungi, and parasites evolve to resist medicines—making infections harder to treat, raising the risk of spread, severe illness, and death; responsible antibiotic use, infection prevention, and robust stewardship are essential to slow AMR.
+      </p>
+      <span class="chip"><span class="dot" aria-hidden="true"></span> Modern, single‑page, no menu — easy to navigate</span>
+
+      <!-- Banner Carousel -->
+      <div class="carousel" id="carousel" aria-label="AMR image carousel">
+        <div class="slides">
+          <div class="slide">
+            <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1600&auto=format&fit=crop" alt="Antibiotics blister pack with stethoscope — AMR awareness">
+            <div class="caption">Rising resistance threatens routine treatments</div>
+          </div>
+          <div class="slide">
+            <img src="https://images.unsplash.com/photo-1584015931176-3f6761f4cd12?q=80&w=1600&auto=format&fit=crop" alt="Microbiology lab — monitoring antimicrobial susceptibility">
+            <div class="caption">Labs track susceptibility to guide therapy</div>
+          </div>
+          <div class="slide">
+            <img src="https://images.unsplash.com/photo-1584985598402-7e5215dc4ffa?q=80&w=1600&auto=format&fit=crop" alt="Hand hygiene and PPE to prevent infections">
+            <div class="caption">Hand hygiene and PPE reduce infections</div>
+          </div>
+        </div>
+        <div class="dots" role="tablist" aria-label="Carousel pagination">
+          <button class="dot-btn" aria-label="Slide 1"></button>
+          <button class="dot-btn" aria-label="Slide 2"></button>
+          <button class="dot-btn" aria-label="Slide 3"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Preventive Measures -->
+    <section id="prevention">
+      <h2>Most Important Preventive Measures</h2>
+      <p class="sub">Practical steps for individuals, clinicians, and communities to slow AMR.</p>
+
+      <div class="grid">
+        <!-- Appropriate Antibiotic Use -->
+        <article class="card">
+          <div class="art">
+            <img src="https://images.unsplash.com/photo-1604881991720-f91add269bed?q=80&w=1600&auto=format&fit=crop" alt="Prescription check for appropriate antibiotic use">
+          </div>
+          <div class="body">
+            <h3>Use antibiotics only when needed</h3>
+            <p>Take antibiotics only with a clinician’s guidance, at the right dose and duration; never share or self‑medicate.</p>
+          </div>
+        </article>
+
+        <!-- Infection Prevention & Hand Hygiene -->
+        <article class="card">
+          <div class="art">
+            <img src="https://images.unsplash.com/photo-1601050690597-9f5f0c0f9b2a?q=80&w=1600&auto=format&fit=crop" alt="Hand hygiene reduces infection transmission">
+          </div>
+          <div class="body">
+            <h3>Prevent infections first</h3>
+            <p>Prioritize hand hygiene, vaccination, safe food handling, clean water, and PPE to cut infection risk and antibiotic demand.</p>
+          </div>
+        </article>
+
+        <!-- Antimicrobial Stewardship -->
+        <article class="card">
+          <div class="art">
+            <img src="https://images.unsplash.com/photo-1622227922682-58c9382cfba2?q=80&w=1600&auto=format&fit=crop" alt="Healthcare stewardship team reviewing guidelines">
+          </div>
+          <div class="body">
+            <h3>Antimicrobial stewardship</h3>
+            <p>Follow local guidelines, de‑escalate based on cultures, and review therapy daily to optimize spectrum and duration.</p>
+          </div>
+        </article>
+
+        <!-- Complete the Course -->
+        <article class="card">
+          <div class="art">
+            <img src="https://images.unsplash.com/photo-1600880292211-452e9b2bd1fe?q=80&w=1600&auto=format&fit=crop" alt="Completing antibiotic course as prescribed">
+          </div>
+          <div class="body">
+            <h3>Complete therapy as prescribed</h3>
+            <p>Do not stop early unless instructed; improper courses can fail treatment and promote resistance.</p>
+          </div>
+        </article>
+
+        <!-- Avoid Non-prescription Use in Animals -->
+        <article class="card">
+          <div class="art">
+            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1600&auto=format&fit=crop" alt="Responsible antimicrobial use in animals">
+          </div>
+          <div class="body">
+            <h3>Responsible use in animals</h3>
+            <p>Avoid antibiotics for growth promotion; use only under veterinary oversight and improve biosecurity and vaccination.</p>
+          </div>
+        </article>
+
+        <!-- Environmental & Wastewater Control -->
+        <article class="card">
+          <div class="art">
+            <img src="https://images.unsplash.com/photo-1508182311256-e3f9f8c4f08d?q=80&w=1600&auto=format&fit=crop" alt="Wastewater and environmental controls">
+          </div>
+          <div class="body">
+            <h3>Environmental controls</h3>
+            <p>Treat wastewater, manage pharmaceutical waste, and prevent discharge of antimicrobials into the environment.</p>
+          </div>
+        </article>
+      </div>
+      <p class="note">Tip: Replace image URLs with your own assets or a local /images/ folder for faster loads.</p>
+    </section>
+
+    <!-- Feedback -->
+    <section id="feedback">
+      <h2>Share Feedback</h2>
+      <p class="sub">Help improve AIMR resources. Comments are anonymous unless contact is provided.</p>
+      <form id="feedbackForm" novalidate>
+        <div class="row">
+          <div>
+            <label for="name">Name (optional)</label>
+            <input id="name" name="name" type="text" placeholder="Your name" />
+          </div>
+          <div>
+            <label for="email">Email (optional)</label>
+            <input id="email" name="email" type="email" placeholder="name@example.com" />
+          </div>
+        </div>
+        <div>
+          <label for="message">Feedback</label>
+          <textarea id="message" name="message" placeholder="What was helpful? What can be improved?" required></textarea>
+        </div>
+        <button class="btn" type="submit" aria-label="Submit feedback">
+          <span>Send Feedback</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7" stroke="#08111a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div id="success" class="success" role="status" aria-live="polite">
+          Thanks for the feedback — it helps us improve!
+        </div>
+      </form>
+    </section>
+
+    <footer>
+      © <span id="year"></span> AIMR — Single Page • No Menu • Modern UI
+    </footer>
+  </div>
+
+  <script>
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Carousel logic (auto-play + touch/drag + dots)
+    const carousel = document.getElementById('carousel');
+    const slidesWrap = carousel.querySelector('.slides');
+    const slides = Array.from(carousel.querySelectorAll('.slide'));
+    const dots = Array.from(carousel.querySelectorAll('.dot-btn'));
+
+    let index = 0, autoTimer = null, startX = 0, currentX = 0, dragging = false;
+
+    function updateCarousel(to){
+      index = (to + slides.length) % slides.length;
+      slidesWrap.style.transform = `translateX(${-index * 100}%)`;
+      dots.forEach((d,i)=>d.classList.toggle('active', i===index));
+    }
+    function next(){ updateCarousel(index+1); }
+    function startAuto(){
+      stopAuto();
+      autoTimer = setInterval(next, 4500);
+    }
+    function stopAuto(){ if(autoTimer) clearInterval(autoTimer); }
+
+    dots.forEach((btn,i)=>btn.addEventListener('click', ()=>{ updateCarousel(i); startAuto(); }));
+    carousel.addEventListener('mouseenter', stopAuto);
+    carousel.addEventListener('mouseleave', startAuto);
+
+    // Touch/drag support
+    slidesWrap.addEventListener('touchstart', onStart,{passive:true});
+    slidesWrap.addEventListener('mousedown', onStart);
+    window.addEventListener('touchmove', onMove,{passive:false});
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchend', onEnd);
+    window.addEventListener('mouseup', onEnd);
+
+    function onStart(e){
+      dragging = true;
+      stopAuto();
+      startX = getX(e); currentX = startX;
+      slidesWrap.style.transition = 'none';
+    }
+    function onMove(e){
+      if(!dragging) return;
+      const x = getX(e);
+      const dx = x - startX;
+      currentX = x;
+      slidesWrap.style.transform = `translateX(${(-index*100) + (dx/window.innerWidth)*100}%)`;
+      if(e.cancelable) e.preventDefault();
+    }
+    function onEnd(){
+      if(!dragging) return;
+      dragging = false;
+      const dx = currentX - startX;
+      slidesWrap.style.transition = '';
+      if(Math.abs(dx) > window.innerWidth * 0.12){
+        updateCarousel(index + (dx<0 ? 1 : -1));
+      }else{
+        updateCarousel(index);
+      }
+      startAuto();
+    }
+    function getX(e){ return e.touches ? e.touches[0].clientX : e.clientX; }
+
+    // init
+    updateCarousel(0);
+    startAuto();
+
+    // Feedback form (basic client validation + fake submit)
+    const form = document.getElementById('feedbackForm');
+    const success = document.getElementById('success');
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const message = form.message.value.trim();
+      if(!message){
+        form.message.focus();
+        form.message.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--danger');
+        setTimeout(()=> form.message.style.borderColor = '', 1200);
+        return;
+      }
+      // Simulate async submit; integrate with your backend endpoint here:
+      // await fetch('/api/feedback', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: form.name.value, email: form.email.value, message }) })
+      await new Promise(r=>setTimeout(r, 500));
+      form.reset();
+      success.style.display = 'block';
+      setTimeout(()=> success.style.display = 'none', 3000);
+    });
+  </script>
+</body>
+</html>
